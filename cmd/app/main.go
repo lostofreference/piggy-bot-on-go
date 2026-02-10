@@ -13,8 +13,18 @@ import (
 
 func main () {
 	ctx := context.Background()
-	connStr := "postgres://postgres:secret@localhost:5432/postgres"
-	pool, _ := pgxpool.New(ctx, connStr)
+	connStr := "postgres://user:pass@localhost:5432/postgres"
+	pool, err := pgxpool.New(ctx, connStr)
+    if err != nil {
+        fmt.Printf("Не удалось создать пул соединений: %v\n", err)
+        return
+    }
+    defer pool.Close()
+
+    if err := pool.Ping(ctx); err != nil {
+        fmt.Printf("База недоступна: %v\n", err)
+        return
+    }
 	repo := repository.NewUserRepo(pool)
 	walletSvc := service.NewWalletService(repo)
 	
