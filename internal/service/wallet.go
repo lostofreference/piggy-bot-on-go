@@ -9,6 +9,9 @@ import (
 type WalletRepository interface {
 	GetBalance(ctx context.Context, name string) (int, error)
 	AddBalance(ctx context.Context, name string, amount int) error
+	AddUserIfNotExist(ctx context.Context, name string) error
+	Transfer(ctx context.Context, from, to string, amount int) error
+	GetHistory(ctx context.Context, name string) ([]string, error)
 }
 
 type WalletService struct{
@@ -41,4 +44,28 @@ func (s *WalletService) CheckCanBuy(ctx context.Context, name string, price int)
 	}
 
 	return true, nil
+}
+
+func (s *WalletService) Register(ctx context.Context, name string) error {
+	if name == "" {
+		return fmt.Errorf("имя не может быть пустым")
+	}
+
+	return s.repo.AddUserIfNotExist(ctx,name)
+}
+
+func (s *WalletService) Transfer(ctx context.Context, from,to string, amount int) error {
+   if from == to {
+	return fmt.Errorf("нельзя переводить деньги самому себе xd")
+   }
+
+   if amount <= 0 {
+	return fmt.Errorf("нельзя переводить отрицательное число равное или меньше нуля")
+   }
+
+   return s.repo.Transfer(ctx, from,to ,amount)
+}
+
+func (s *WalletService) History(ctx context.Context, name string) ([]string, error) {
+	return s.repo.GetHistory(ctx, name)
 }
